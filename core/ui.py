@@ -227,7 +227,6 @@ def format_transactions_for_display(df: pd.DataFrame, currency: str = "NT$") -> 
             "消費時間": df["date_ist"].astype(str),
             "品項": df["title_clean"].astype(str),
             f"金額 ({currency})": df["amount_clean"].astype(float).map(lambda v: f"{currency}{v:,.1f}"),
-            "原幣金額": orig_series,
             "帳戶": df["account"].astype(str),
             "付款方式": df["payment_channel_type"].map(lambda v: to_zh(PAYMENT_CHANNEL_ZH, v)),
             "類別": df["clean_category"].map(lambda v: to_zh(CLEAN_CATEGORY_ZH, v)),
