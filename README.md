@@ -54,7 +54,10 @@ ai-ledger/
 │  └─ ui.py                    # 共用側邊欄（幣別切換、資料庫狀態）與表格格式化
 ├─ integrations/               # ★ 其他組別的固定嵌入介面（勿改函式簽名）
 │  ├─ recognizer.py            # 圖像辨識組嵌入點
-│  └─ classifier.py            # 分類模型組嵌入點（含規則式 Baseline）
+│  ├─ classifier.py            # 分類嵌入點（載入 model.pkl；找不到時退回規則式 Baseline）
+│  ├─ ledger_model.py          # 我們自己訓練的兩層判斷模型（Logistic Regression + 決策樹）
+│  ├─ train_model.py           # 訓練腳本，產出 model.pkl 與 docs/model_report.md
+│  └─ model.pkl                # 訓練好的模型
 ├─ data/
 │  └─ expenses_2024_expenses_only_ml.csv
 ├─ tests/
@@ -91,6 +94,8 @@ ai-ledger/
 ---
 
 ### 2. 分類模型組（修改或放模型到 `integrations/`）
+
+> 目前網站使用的是自己訓練的模型：`python -m integrations.train_model data/expenses_2024_expenses_only_ml.csv` 會重新訓練並覆寫 `integrations/model.pkl`，成效見 `docs/model_report.md`，網站內有「模型說明」頁。
 
 - **方法一（放模型檔，零改碼）**：
   將訓練完成的模型儲存為 **`integrations/model.pkl`**。`integrations/classifier.py` 會自動偵測 `MODEL_PATH`，支援以下兩種格式：

@@ -204,3 +204,26 @@ def test_evaluate_baseline_and_time_split_on_sample_csv():
     assert split_res["test_rows"] == 173
     assert 0.5 <= split_res["ml_time_split"]["impulse_class"] <= 1.0
     assert 0.5 <= split_res["ml_time_split"]["clean_category"] <= 1.0
+
+
+def test_trained_model_is_used_and_explains():
+    """網站預設使用自己訓練的模型（integrations/model.pkl），且輸出合法、帶判斷依據。"""
+    from integrations.classifier import MODEL_PATH, _load_external_model
+    from core.features import compute_features
+
+    model = _load_external_model(MODEL_PATH)
+    assert model is not None, "model.pkl 應該存在"
+    raw = pd.DataFrame(
+        {
+            "date_ist": ["2026-12-12 23:10:00", "2026-12-12 08:00:00"],
+            "title_clean": ["炸雞", "公車"],
+            "account": ["行動支付", "現金"],
+            "payment_channel_type": ["Digital_Bank_UPI", "Physical_Cash"],
+            "amount_clean": [400.0, 20.0],
+        }
+    )
+    out = model.predict(compute_features(raw), return_reasons=True)
+    assert out.iloc[0]["necessity_tier"] == "Want"
+    assert out.iloc[1]["impulse_class"] == "Essential_Routine"
+    assert 0 <= int(out.iloc[0]["impulse_score"]) <= 100
+    assert out.iloc[0]["impulse_reason"]
