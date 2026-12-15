@@ -14,7 +14,6 @@ from core.currency import (
 from core.labels_zh import (
     AMOUNT_TIER_ZH,
     CLEAN_CATEGORY_ZH,
-    CURRENCY_OPTIONS,
     IMPULSE_CLASS_ZH,
     NECESSITY_TIER_ZH,
     PAYMENT_CHANNEL_ZH,
@@ -159,47 +158,15 @@ def init_page(page_title: str) -> str:
     )
     inject_ledger_css()
 
-    if ensure_sample_seeded(DEFAULT_DB_PATH):
-        st.session_state["currency_symbol"] = "₹"
-
-    if "currency_symbol" not in st.session_state:
-        saved = get_setting("currency_symbol", default="NT$", db_path=DEFAULT_DB_PATH)
-        st.session_state["currency_symbol"] = saved or "NT$"
+    ensure_sample_seeded(DEFAULT_DB_PATH)
+    # 金額一律以新台幣顯示（範例資料的盧比會自動換算）
+    st.session_state["currency_symbol"] = "NT$"
 
     if "twd_to_inr_rate" not in st.session_state:
         st.session_state["twd_to_inr_rate"] = get_twd_to_inr_rate(DEFAULT_DB_PATH)
 
     with st.sidebar:
         st.markdown('<div class="ledger-sidebar-title">記帳本</div>', unsafe_allow_html=True)
-
-        option_labels = list(CURRENCY_OPTIONS.keys())
-        option_symbols = list(CURRENCY_OPTIONS.values())
-        current_sym = st.session_state["currency_symbol"]
-        default_idx = option_symbols.index(current_sym) if current_sym in option_symbols else 0
-
-        selected_label = st.selectbox(
-            "顯示幣別",
-            options=option_labels,
-            index=default_idx,
-            help="總覽與圖表會把所有紀錄換算成這個幣別來顯示。",
-        )
-        new_sym = CURRENCY_OPTIONS[selected_label]
-        if new_sym != st.session_state["currency_symbol"]:
-            st.session_state["currency_symbol"] = new_sym
-            set_setting("currency_symbol", new_sym, db_path=DEFAULT_DB_PATH)
-
-        new_rate = st.number_input(
-            "匯率（1 TWD = ? INR）",
-            min_value=0.1,
-            max_value=20.0,
-            step=0.1,
-            value=float(st.session_state["twd_to_inr_rate"]),
-            format="%.2f",
-            help="用來把台幣支出換算成 INR 套用分類門檻，也用於跨幣別加總。",
-        )
-        if abs(float(new_rate) - float(st.session_state["twd_to_inr_rate"])) > 1e-6:
-            st.session_state["twd_to_inr_rate"] = float(new_rate)
-            set_setting("twd_to_inr_rate", f"{float(new_rate):.4f}", db_path=DEFAULT_DB_PATH)
 
         st.markdown('<div class="ledger-spacer"></div>', unsafe_allow_html=True)
         tx_count = get_db_count(DEFAULT_DB_PATH)
@@ -212,7 +179,6 @@ def init_page(page_title: str) -> str:
         with col_a:
             if st.button("載入範例資料", width="stretch", key="sidebar_load_sample"):
                 inserted = load_sample_csv(db_path=DEFAULT_DB_PATH)
-                st.session_state["currency_symbol"] = "₹"
                 st.success(f"已載入 {inserted} 筆範例資料")
                 st.rerun()
         with col_b:

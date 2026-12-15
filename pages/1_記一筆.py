@@ -99,22 +99,14 @@ with st.form("add_expense_form", clear_on_submit=False):
         account = st.text_input("帳戶", value="現金錢包", placeholder="例如：現金錢包、銀行帳戶、悠遊卡")
     with c2:
         exp_time = st.time_input("時間", value=datetime.now().time().replace(microsecond=0))
-        amt_col, cur_col = st.columns([2, 1])
-        with amt_col:
-            amount = st.number_input(
-                "金額",
-                min_value=0.0,
-                step=10.0,
-                value=float(st.session_state["prefill_amount"]),
-                format="%.1f",
-            )
-        with cur_col:
-            input_currency = st.selectbox(
-                "幣別",
-                options=SUPPORTED_CURRENCY_CODES,
-                index=0,
-                help=f"存檔後會依目前匯率（1 TWD = {rate:.2f} INR）換算後判斷分類門檻。",
-            )
+        amount = st.number_input(
+            "金額（新台幣）",
+            min_value=0.0,
+            step=10.0,
+            value=float(st.session_state["prefill_amount"]),
+            format="%.1f",
+        )
+        input_currency = "TWD"
         payment_channel = st.selectbox(
             "付款方式",
             options=PAYMENT_CHANNEL_VALUES,
@@ -213,12 +205,6 @@ if tx_id:
         else:
             st.markdown(
                 '<div class="ledger-normal-line">日常必要支出（衝動分數 0）</div>',
-                unsafe_allow_html=True,
-            )
-
-        if tx_cur != "INR":
-            st.markdown(
-                f'<div class="pencil-note">已存檔（換算約 ₹{inr_eq:,.1f} INR 進行分類判斷）</div>',
                 unsafe_allow_html=True,
             )
 

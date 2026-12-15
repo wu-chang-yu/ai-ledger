@@ -360,7 +360,7 @@ def load_sample_csv(
         db_path=db_path,
         skip_existing=True,
     )
-    set_setting("currency_symbol", "₹", db_path=db_path)
+    set_setting("currency_symbol", "NT$", db_path=db_path)
     set_setting("auto_seeded", "1", db_path=db_path)
     return inserted
 

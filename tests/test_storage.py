@@ -115,7 +115,7 @@ def test_load_sample_csv(tmp_path: Path):
     # 重複匯入不會產生重複資料
     inserted_again = load_sample_csv(csv_path=csv_path, db_path=db_path)
     assert inserted_again == 0
-    assert get_setting("currency_symbol", db_path=db_path) == "₹"
+    assert get_setting("currency_symbol", db_path=db_path) == "NT$"
     all_df = get_all_transactions(db_path=db_path)
     assert (all_df["currency"] == "INR").all()
 
@@ -186,7 +186,7 @@ def test_ensure_sample_seeded_creates_dir_and_loads_once(tmp_path: Path):
     assert did_seed is True
     assert db_path.exists()
     assert get_db_count(db_path) == 865
-    assert get_setting("currency_symbol", db_path=db_path) == "₹"
+    assert get_setting("currency_symbol", db_path=db_path) == "NT$"
 
     # 若使用者主動清空資料，不可再次自動塞回範例資料
     clear_transactions(db_path=db_path)

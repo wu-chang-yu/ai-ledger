@@ -119,12 +119,7 @@ with tab_import:
                 format_func=lambda v: to_zh(PAYMENT_CHANNEL_ZH, v),
                 help="當檔案沒有付款方式欄時會套用此設定。",
             )
-            import_currency = st.selectbox(
-                "檔案原幣別",
-                options=SUPPORTED_CURRENCY_CODES,
-                index=0,
-                help="一般載具與台灣銀行明細預設為 TWD；分類時會自動換算成 INR 比對門檻。",
-            )
+            import_currency = "TWD"
 
         mapped_df = pd.DataFrame(
             {

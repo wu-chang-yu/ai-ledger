@@ -34,7 +34,6 @@ if raw_df.empty:
     with col1:
         if st.button("載入範例資料", type="primary", width="stretch"):
             inserted = load_sample_csv(db_path=DEFAULT_DB_PATH)
-            st.session_state["currency_symbol"] = "₹"
             st.success(f"已匯入 {inserted} 筆範例資料。")
             st.rerun()
     st.stop()
